@@ -1,0 +1,85 @@
+services:
+  # ==========================================
+  # PROVIDER A: VPC Tier
+  # ==========================================
+  redis-saas:
+    image: redis:7-alpine
+    container_name: redis-saas
+    command: ["redis-server", "--protected-mode", "no"]
+    networks:
+      provider-a-vpc:
+        ipv4_address: 10.100.0.10
+    restart: unless-stopped
+    # NOTICE: No host port mapping! Reachable ONLY from inside provider-a-vpc network.
+
+  gateway-a:
+    build:
+      context: ./gateway-a
+      dockerfile: Dockerfile
+    container_name: gateway-a
+    privileged: true
+    networks:
+      wan-net:
+        ipv4_address: 198.51.100.10
+      provider-a-vpc:
+        ipv4_address: 10.100.0.254
+    restart: unless-stopped
+
+  # ==========================================
+  # PROVIDER B: Bare-Metal Tier
+  # ==========================================
+  gateway-b:
+    build:
+      context: ./gateway-b
+      dockerfile: Dockerfile
+    container_name: gateway-b
+    privileged: true
+    networks:
+      wan-net:
+        ipv4_address: 198.51.100.20
+      baremetal-net:
+        ipv4_address: 10.200.0.254
+    depends_on:
+      - gateway-a
+    restart: unless-stopped
+
+  baremetal-workload:
+    build:
+      context: ./baremetal
+      dockerfile: Dockerfile
+    container_name: baremetal-workload
+    privileged: true
+    networks:
+      baremetal-net:
+        ipv4_address: 10.200.0.100
+    depends_on:
+      - gateway-b
+    restart: unless-stopped
+
+networks:
+  # Provider A's private VPC (hosting Redis SaaS and Kind K8s)
+  provider-a-vpc:
+    name: provider-a-vpc
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.100.0.0/24
+          gateway: 10.100.0.1
+
+  # Public Internet / WAN transit network
+  wan-net:
+    name: wan-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 198.51.100.0/24
+          gateway: 198.51.100.1
+
+  # Provider B's Bare-Metal LAN (strictly isolated from Provider A)
+  baremetal-net:
+    name: baremetal-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.200.0.0/24
+          gateway: 10.200.0.1

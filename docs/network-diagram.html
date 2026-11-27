@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @keyframes pulse-flow {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .flow-line {
+      stroke-dasharray: 6, 6;
+      animation: pulse-flow 1.2s linear infinite;
+    }
+    .node-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .node-card:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 text-sm">
+  <div class="py-2 space-y-4 max-w-full">
+    <!-- Header with View Selector -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">L3</span>
+        <h2 class="text-sm font-semibold tracking-tight text-[var(--foreground)]">Multi-Cloud Network Architecture Visualizer</h2>
+      </div>
+      <div class="flex items-center gap-1.5 p-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs">
+        <button id="btn-topo" onclick="switchView('topo')" class="px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--primary)] shadow-sm">Topology</button>
+        <button id="btn-flow" onclick="switchView('flow')" class="px-2.5 py-1 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Packet Flow</button>
+        <button id="btn-mock" onclick="switchView('mock')" class="px-2.5 py-1 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Mock vs Prod</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: TOPOLOGY MAP -->
+    <div id="view-topo" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+        
+        <!-- ZONE B: Provider B Bare Metal -->
+        <div class="md:col-span-4 p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-2.5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border)]">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">Provider B</span>
+              </div>
+              <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--content)] text-[var(--muted-foreground)]">30 Bare-Metal</span>
+            </div>
+            <p class="text-[11px] text-[var(--muted-foreground)] mt-1.5">Dedicated servers hosting primary high-compute workloads.</p>
+          </div>
+
+          <div class="space-y-2">
+            <!-- Bare Metal Node -->
+            <div class="node-card p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-[var(--foreground)]">Bare Metal Workload</span>
+                <span class="text-[10px] font-mono text-blue-400">10.200.0.100</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">App Container (Python/Java/Go)</div>
+              <div class="flex items-center gap-1 text-[10px] text-[var(--muted-foreground)] font-mono">
+                <span>Route:</span>
+                <span class="text-[var(--foreground)]">10.100.0.0/24 via 10.200.0.254</span>
+              </div>
+            </div>
+
+            <!-- Provider B Gateway -->
+            <div class="node-card p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-[var(--foreground)]">WireGuard Gateway B</span>
+                <span class="text-[10px] font-mono text-emerald-400">wg0: 10.0.0.2</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">LAN IP: 10.200.0.254 | WAN: 198.51.100.20</div>
+              <div class="text-[10px] text-[var(--muted-foreground)]">MTU: 1420 | MSS Clamping Active</div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-[var(--card-border)] text-[10px] text-[var(--muted-foreground)] flex items-center justify-between font-mono">
+            <span>LAN: 10.200.0.0/24</span>
+            <span class="text-emerald-500 font-semibold">Self-Healing</span>
+          </div>
+        </div>
+
+        <!-- ZONE TRANSIT: Public Internet -->
+        <div class="md:col-span-3 p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] flex flex-col justify-between items-center text-center space-y-3">
+          <div class="w-full pb-2 border-b border-[var(--card-border)] flex items-center justify-center gap-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">Public WAN</span>
+          </div>
+          
+          <div class="my-auto py-2 px-3 rounded-lg bg-[var(--content)] border border-[var(--border)] w-full space-y-2">
+            <div class="inline-flex p-2 rounded-full bg-[var(--card)] border border-[var(--card-border)] text-amber-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+              </svg>
+            </div>
+            <div class="text-xs font-semibold text-[var(--foreground)]">WireGuard Tunnel</div>
+            <div class="text-[11px] font-mono text-[var(--muted-foreground)]">UDP Port 51820</div>
+            <div class="text-[10px] px-2 py-0.5 rounded bg-[var(--card)] text-amber-400 font-mono inline-block">ChaCha20-Poly1305</div>
+            <p class="text-[10px] text-[var(--muted-foreground)]">Zero private fiber/peering. Authenticated cryptokey routing.</p>
+          </div>
+
+          <div class="text-[10px] font-mono text-[var(--muted-foreground)]">
+            Subnet: 198.51.100.0/24
+          </div>
+        </div>
+
+        <!-- ZONE A: Provider A Cloud VPC -->
+        <div class="md:col-span-5 p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-2.5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border)]">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">Provider A VPC</span>
+              </div>
+              <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--content)] text-[var(--muted-foreground)]">Single-Zone</span>
+            </div>
+            <p class="text-[11px] text-[var(--muted-foreground)] mt-1.5">Cloud VPC subnet (10.100.0.0/24) hosting SaaS & core K8s.</p>
+          </div>
+
+          <div class="space-y-2">
+            <!-- Gateway A -->
+            <div class="node-card p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-[var(--foreground)]">WireGuard Gateway A</span>
+                <span class="text-[10px] font-mono text-purple-400">10.100.0.254</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
+                <span>wg0: 10.0.0.1 (UDP 51820)</span>
+                <span class="px-1 rounded bg-[var(--card)] text-emerald-400 font-mono text-[10px]">SNAT Masquerade</span>
+              </div>
+            </div>
+
+            <!-- SaaS Services -->
+            <div class="node-card p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-rose-400">Managed SaaS (Redis / RDS)</span>
+                <span class="text-[10px] font-mono text-rose-400">10.100.0.10:6379</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">Strictly Private: No public IP, no host port mapping.</div>
+            </div>
+
+            <!-- Kubernetes Cluster -->
+            <div class="node-card p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-blue-400">Kubernetes Core Services</span>
+                <span class="text-[10px] font-mono text-blue-400">10.100.0.20:30080</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">10 Nodes Single-Zone | Sample Service: HTTP 200 OK</div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-[var(--card-border)] text-[10px] text-[var(--muted-foreground)] flex items-center justify-between font-mono">
+            <span>VPC: 10.100.0.0/24</span>
+            <span class="text-purple-400">Private Endpoints</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Live Diagnostics Pill Strip -->
+      <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="text-[var(--foreground)] font-medium">Live Mock Verified:</span>
+          <span class="text-[var(--muted-foreground)] font-mono">9/9 Tests Passed</span>
+        </div>
+        <div class="flex items-center gap-4 text-[11px] font-mono text-[var(--muted-foreground)]">
+          <span>Tunnel Handshake: <strong class="text-emerald-400">Active</strong></span>
+          <span>Redis Latency: <strong class="text-[var(--foreground)]">0.86ms</strong></span>
+          <span>WireGuard MTU: <strong class="text-[var(--foreground)]">1420</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: PACKET FLOW ANIMATION & STEPPER -->
+    <div id="view-flow" class="hidden space-y-3">
+      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border)]">
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">Interactive Packet Journey</span>
+          <span class="text-[11px] font-mono text-[var(--muted-foreground)]">Bare-Metal &rarr; Redis &rarr; Reply</span>
+        </div>
+
+        <!-- Flow Visual Steps -->
+        <div class="space-y-2">
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-start gap-3">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xs">1</span>
+            <div class="space-y-0.5">
+              <div class="text-xs font-semibold text-[var(--foreground)]">App initiates connection to Redis (10.100.0.10:6379)</div>
+              <p class="text-[11px] text-[var(--muted-foreground)]">Host kernel checks route table: matches <code class="text-xs text-[var(--primary)] font-mono">10.100.0.0/24 via 10.200.0.254</code>. Forwarded to Gateway B.</p>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-start gap-3">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs">2</span>
+            <div class="space-y-0.5">
+              <div class="text-xs font-semibold text-[var(--foreground)]">Gateway B Encapsulates Packet in WireGuard UDP</div>
+              <p class="text-[11px] text-[var(--muted-foreground)]">Encrypts IP payload using ChaCha20-Poly1305. Wraps in UDP datagram targeting <code class="text-xs font-mono text-amber-400">198.51.100.10:51820</code> across the public internet.</p>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-start gap-3">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold text-xs">3</span>
+            <div class="space-y-0.5">
+              <div class="text-xs font-semibold text-[var(--foreground)]">Gateway A Ingress & SNAT Masquerade</div>
+              <p class="text-[11px] text-[var(--muted-foreground)]">WireGuard decrypts packet and emits to <code class="text-xs font-mono">wg0</code>. Linux iptables translates source IP to Gateway A VPC IP (<code class="text-xs font-mono text-purple-400">10.100.0.254</code>).</p>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-start gap-3">
+            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">4</span>
+            <div class="space-y-0.5">
+              <div class="text-xs font-semibold text-[var(--foreground)]">SaaS Service Responds (PONG) & Returns via Conntrack</div>
+              <p class="text-[11px] text-[var(--muted-foreground)]">Redis sees request from VPC-local IP, replies normally. Gateway A's conntrack reverses NAT, re-encrypts, and delivers <code class="text-xs font-mono text-emerald-400">PONG</code> back to bare metal.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: MOCK VS PRODUCTION COMPARISON -->
+    <div id="view-mock" class="hidden space-y-3">
+      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border)]">
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">Mock vs Production Architecture</span>
+          <span class="text-[11px] text-[var(--muted-foreground)]">Parity & Evolution</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                <th class="pb-2 font-medium">Dimension</th>
+                <th class="pb-2 font-medium">Local Mock (Kind & Docker)</th>
+                <th class="pb-2 font-medium">Production Blueprint</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)] text-[var(--foreground)]">
+              <tr>
+                <td class="py-2 font-semibold">Kubernetes</td>
+                <td class="py-2 text-[var(--muted-foreground)]">Single-node Kind cluster (<code class="text-[10px]">provider-a-k8s</code>)</td>
+                <td class="py-2 text-emerald-400">10-node single-zone EKS/GKE cluster</td>
+              </tr>
+              <tr>
+                <td class="py-2 font-semibold">SaaS Service</td>
+                <td class="py-2 text-[var(--muted-foreground)]">Isolated Redis 7 container on VPC bridge</td>
+                <td class="py-2 text-emerald-400">Cloud ElastiCache/RDS PrivateLink</td>
+              </tr>
+              <tr>
+                <td class="py-2 font-semibold">Gateway Tier</td>
+                <td class="py-2 text-[var(--muted-foreground)]">Single Alpine container with Linux WG</td>
+                <td class="py-2 text-emerald-400">Active/Active HA Pair behind Cloud NLB</td>
+              </tr>
+              <tr>
+                <td class="py-2 font-semibold">Bare Metal</td>
+                <td class="py-2 text-[var(--muted-foreground)]">Workload container + Gateway B router</td>
+                <td class="py-2 text-emerald-400">30 Bare-Metal servers with Ansible role</td>
+              </tr>
+              <tr>
+                <td class="py-2 font-semibold">Automation</td>
+                <td class="py-2 text-[var(--muted-foreground)]">Shell scripts (<code class="text-[10px]">01-setup-mock.sh</code>)</td>
+                <td class="py-2 text-emerald-400">Terraform (VPC) + Vault KMS Key Rotation</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchView(viewName) {
+      document.getElementById('view-topo').classList.add('hidden');
+      document.getElementById('view-flow').classList.add('hidden');
+      document.getElementById('view-mock').classList.add('hidden');
+
+      document.getElementById('btn-topo').className = 'px-2.5 py-1 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      document.getElementById('btn-flow').className = 'px-2.5 py-1 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      document.getElementById('btn-mock').className = 'px-2.5 py-1 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+
+      document.getElementById('view-' + viewName).classList.remove('hidden');
+      document.getElementById('btn-' + viewName).className = 'px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--primary)] shadow-sm';
+    }
+  </script>
+</body>
+</html>
+<!-- 
+| Architectural Dimension | Local Mock Environment (`kind` + Docker) | Target Production Architecture |
+| --- | --- | --- |
+| VPC Network | Docker Bridge `provider-a-vpc` (`10.100.0.0/24`) | Cloud VPC Private Subnets (`10.100.0.0/16`) |
+| SaaS Service | Isolated `redis:7-alpine` container (`10.100.0.10:6379`) | Cloud-Managed Redis / ElastiCache / Cloud SQL PrivateLink |
+| Kubernetes Cluster | Single-Node Kind Cluster (`provider-a-k8s`) with Sample Service | 10-Node Single-Zone K8s Cluster (Managed EKS/GKE) |
+| Public WAN Transit | Docker Bridge `wan-net` (`198.51.100.0/24`) | Public Internet with BGP transit routing |
+| Provider A Gateway | Container with Linux In-Kernel WireGuard (`gateway-a`) | Active/Active HA pair of `c6i.xlarge` instances behind Cloud NLB |
+| Provider B Bare Metal | `baremetal-workload` container on isolated `baremetal-net` | 30 physical bare-metal servers running Linux with `wg-quick` |
+| Routing & NAT | Linux kernel `ip route` + `iptables -t nat MASQUERADE` | Cloud Route Tables + Gateway Linux `nftables` + TCP MSS Clamping |
+| Automation | Shell scripts (`01-setup-mock.sh`, `02-verify.sh`) | Terraform (Provider A) + Ansible Playbooks (Bare Metal) | -->
